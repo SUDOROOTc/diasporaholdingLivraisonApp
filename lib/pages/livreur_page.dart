@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LivreurPage extends StatefulWidget {
-  final String nom;  // ✅ Ajouter le paramètre nom
+  final String nom; // ✅ Ajouter le paramètre nom
   const LivreurPage({super.key, required this.nom});
 
   @override
@@ -10,13 +10,14 @@ class LivreurPage extends StatefulWidget {
 }
 
 class _LivreurPageState extends State<LivreurPage> {
-  int _selectedIndex = 0; // ✅ Index de l'onglet sélectionné (0 = Tableau de bord)
-  String _nom = '';  // ✅ Variable pour stocker le nom
+  int _selectedIndex =
+      0; // ✅ Index de l'onglet sélectionné (0 = Tableau de bord)
+  String _nom = ''; // ✅ Variable pour stocker le nom
 
   @override
   void initState() {
     super.initState();
-    _loadNom();  // ✅ Charger le nom
+    _loadNom(); // ✅ Charger le nom
   }
 
   Future<void> _loadNom() async {
@@ -40,11 +41,8 @@ class _LivreurPageState extends State<LivreurPage> {
               ),
             ),
             Text(
-              _nom,  // ✅ Afficher le nom du livreur
-              style: TextStyle(
-                color: Colors.black54,
-                fontSize: 12,
-              ),
+              _nom, // ✅ Afficher le nom du livreur
+              style: TextStyle(color: Colors.black54, fontSize: 12),
             ),
           ],
         ),
@@ -61,10 +59,10 @@ class _LivreurPageState extends State<LivreurPage> {
           ),
         ],
       ),
-      
+
       // ✅ Corps de la page avec navigation par onglets
       body: _buildBody(),
-      
+
       // ✅ Barre de navigation inférieure
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
@@ -74,8 +72,11 @@ class _LivreurPageState extends State<LivreurPage> {
           });
         },
         type: BottomNavigationBarType.fixed, // ✅ Permet plus de 3 onglets
-        selectedItemColor: Color(0xFF8B4513), // ✅ Couleur de l'onglet sélectionné
-        unselectedItemColor: Colors.grey, // ✅ Couleur des onglets non sélectionnés
+        selectedItemColor: Color(
+          0xFF8B4513,
+        ), // ✅ Couleur de l'onglet sélectionné
+        unselectedItemColor:
+            Colors.grey, // ✅ Couleur des onglets non sélectionnés
         items: [
           // ✅ Onglet Tableau de bord
           BottomNavigationBarItem(
@@ -142,7 +143,7 @@ class _LivreurPageState extends State<LivreurPage> {
             ),
           ),
           SizedBox(height: 20),
-          
+
           // ✅ Carte des statistiques
           Card(
             elevation: 4,
@@ -163,7 +164,7 @@ class _LivreurPageState extends State<LivreurPage> {
                     ),
                   ),
                   SizedBox(height: 15),
-                  
+
                   // ✅ Grille de statistiques
                   Row(
                     children: [
@@ -200,7 +201,7 @@ class _LivreurPageState extends State<LivreurPage> {
             ),
           ),
           SizedBox(height: 20),
-          
+
           // ✅ Carte des actions rapides
           Card(
             elevation: 4,
@@ -221,7 +222,7 @@ class _LivreurPageState extends State<LivreurPage> {
                     ),
                   ),
                   SizedBox(height: 15),
-                  
+
                   // ✅ Boutons d'action
                   Row(
                     children: [
@@ -231,7 +232,8 @@ class _LivreurPageState extends State<LivreurPage> {
                           label: "Démarrer",
                           onTap: () {
                             setState(() {
-                              _selectedIndex = 1; // ✅ Bascule vers l'onglet Livraisons
+                              _selectedIndex =
+                                  1; // ✅ Bascule vers l'onglet Livraisons
                             });
                           },
                         ),
@@ -251,7 +253,7 @@ class _LivreurPageState extends State<LivreurPage> {
             ),
           ),
           SizedBox(height: 20),
-          
+
           // ✅ Section des livraisons en cours
           Card(
             elevation: 4,
@@ -272,10 +274,20 @@ class _LivreurPageState extends State<LivreurPage> {
                     ),
                   ),
                   SizedBox(height: 15),
-                  
+
                   // ✅ Liste des livraisons
-                  _buildLivraisonItem("CMD-001", "En cours", Colors.orange, "12:30"),
-                  _buildLivraisonItem("CMD-002", "En route", Colors.blue, "13:00"),
+                  _buildLivraisonItem(
+                    "CMD-001",
+                    "En cours",
+                    Colors.orange,
+                    "12:30",
+                  ),
+                  _buildLivraisonItem(
+                    "CMD-002",
+                    "En route",
+                    Colors.blue,
+                    "13:00",
+                  ),
                 ],
               ),
             ),
@@ -299,12 +311,40 @@ class _LivreurPageState extends State<LivreurPage> {
           ),
         ),
         SizedBox(height: 20),
-        
+
         // ✅ Liste des livraisons
-        _buildLivraisonCard("CMD-001", "123 Rue de la Paix", "456 Avenue des Champs", "En cours", Colors.orange, "12:30"),
-        _buildLivraisonCard("CMD-002", "789 Boulevard Central", "321 Rue du Commerce", "En route", Colors.blue, "13:00"),
-        _buildLivraisonCard("CMD-003", "654 Place de la République", "987 Rue de la Liberté", "En attente", Colors.grey, "14:00"),
-        _buildLivraisonCard("CMD-004", "147 Avenue des Arts", "258 Rue de la Culture", "Terminée", Colors.green, "15:00"),
+        _buildLivraisonCard(
+          "CMD-001",
+          "123 Rue de la Paix",
+          "456 Avenue des Champs",
+          "En cours",
+          Colors.orange,
+          "12:30",
+        ),
+        _buildLivraisonCard(
+          "CMD-002",
+          "789 Boulevard Central",
+          "321 Rue du Commerce",
+          "En route",
+          Colors.blue,
+          "13:00",
+        ),
+        _buildLivraisonCard(
+          "CMD-003",
+          "654 Place de la République",
+          "987 Rue de la Liberté",
+          "En attente",
+          Colors.grey,
+          "14:00",
+        ),
+        _buildLivraisonCard(
+          "CMD-004",
+          "147 Avenue des Arts",
+          "258 Rue de la Culture",
+          "Terminée",
+          Colors.green,
+          "15:00",
+        ),
       ],
     );
   }
@@ -323,29 +363,44 @@ class _LivreurPageState extends State<LivreurPage> {
           ),
         ),
         SizedBox(height: 20),
-        
+
         // ✅ Filtres par date
         Row(
           children: [
-            Expanded(
-              child: _buildFilterButton("Aujourd'hui", true),
-            ),
+            Expanded(child: _buildFilterButton("Aujourd'hui", true)),
             SizedBox(width: 10),
-            Expanded(
-              child: _buildFilterButton("Cette semaine", false),
-            ),
+            Expanded(child: _buildFilterButton("Cette semaine", false)),
             SizedBox(width: 10),
-            Expanded(
-              child: _buildFilterButton("Ce mois", false),
-            ),
+            Expanded(child: _buildFilterButton("Ce mois", false)),
           ],
         ),
         SizedBox(height: 20),
-        
+
         // ✅ Liste de l'historique
-        _buildHistoriqueCard("CMD-001", "123 Rue de la Paix", "456 Avenue des Champs", "Terminée", "€8.50", "Hier"),
-        _buildHistoriqueCard("CMD-002", "789 Boulevard Central", "321 Rue du Commerce", "Terminée", "€12.00", "Il y a 2 jours"),
-        _buildHistoriqueCard("CMD-003", "654 Place de la République", "987 Rue de la Liberté", "Terminée", "€6.75", "Il y a 3 jours"),
+        _buildHistoriqueCard(
+          "CMD-001",
+          "123 Rue de la Paix",
+          "456 Avenue des Champs",
+          "Terminée",
+          "€8.50",
+          "Hier",
+        ),
+        _buildHistoriqueCard(
+          "CMD-002",
+          "789 Boulevard Central",
+          "321 Rue du Commerce",
+          "Terminée",
+          "€12.00",
+          "Il y a 2 jours",
+        ),
+        _buildHistoriqueCard(
+          "CMD-003",
+          "654 Place de la République",
+          "987 Rue de la Liberté",
+          "Terminée",
+          "€6.75",
+          "Il y a 3 jours",
+        ),
       ],
     );
   }
@@ -366,7 +421,7 @@ class _LivreurPageState extends State<LivreurPage> {
             ),
           ),
           SizedBox(height: 20),
-          
+
           // ✅ Carte des gains totaux
           Card(
             elevation: 4,
@@ -379,10 +434,7 @@ class _LivreurPageState extends State<LivreurPage> {
                 children: [
                   Text(
                     "Gains totaux",
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: Colors.grey[600],
-                    ),
+                    style: TextStyle(fontSize: 18, color: Colors.grey[600]),
                   ),
                   SizedBox(height: 10),
                   Text(
@@ -407,7 +459,7 @@ class _LivreurPageState extends State<LivreurPage> {
             ),
           ),
           SizedBox(height: 20),
-          
+
           // ✅ Graphique des gains (simulation)
           Card(
             elevation: 4,
@@ -428,7 +480,7 @@ class _LivreurPageState extends State<LivreurPage> {
                     ),
                   ),
                   SizedBox(height: 20),
-                  
+
                   // ✅ Barres de graphique simulées
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -465,7 +517,7 @@ class _LivreurPageState extends State<LivreurPage> {
           ),
         ),
         SizedBox(height: 20),
-        
+
         // ✅ Options des paramètres
         _buildParametreOption(
           icon: Icons.person,
@@ -541,10 +593,7 @@ class _LivreurPageState extends State<LivreurPage> {
           ),
           Text(
             label,
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: color, fontSize: 12),
             textAlign: TextAlign.center,
           ),
         ],
@@ -586,7 +635,12 @@ class _LivreurPageState extends State<LivreurPage> {
   }
 
   // ✅ Widget pour les éléments de livraison
-  Widget _buildLivraisonItem(String numero, String statut, Color couleur, String heure) {
+  Widget _buildLivraisonItem(
+    String numero,
+    String statut,
+    Color couleur,
+    String heure,
+  ) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -594,10 +648,7 @@ class _LivreurPageState extends State<LivreurPage> {
           Container(
             width: 12,
             height: 12,
-            decoration: BoxDecoration(
-              color: couleur,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: couleur, shape: BoxShape.circle),
           ),
           SizedBox(width: 15),
           Expanded(
@@ -606,41 +657,31 @@ class _LivreurPageState extends State<LivreurPage> {
               children: [
                 Text(
                   numero,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
-                Text(
-                  statut,
-                  style: TextStyle(
-                    color: couleur,
-                    fontSize: 14,
-                  ),
-                ),
+                Text(statut, style: TextStyle(color: couleur, fontSize: 14)),
               ],
             ),
           ),
-          Text(
-            heure,
-            style: TextStyle(
-              color: Colors.grey,
-              fontSize: 14,
-            ),
-          ),
+          Text(heure, style: TextStyle(color: Colors.grey, fontSize: 14)),
         ],
       ),
     );
   }
 
   // ✅ Widget pour les cartes de livraison
-  Widget _buildLivraisonCard(String numero, String depart, String arrivee, String statut, Color couleur, String heure) {
+  Widget _buildLivraisonCard(
+    String numero,
+    String depart,
+    String arrivee,
+    String statut,
+    Color couleur,
+    String heure,
+  ) {
     return Card(
       margin: EdgeInsets.only(bottom: 15),
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       child: Padding(
         padding: EdgeInsets.all(15),
         child: Column(
@@ -651,10 +692,7 @@ class _LivreurPageState extends State<LivreurPage> {
               children: [
                 Text(
                   numero,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                 ),
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -679,10 +717,7 @@ class _LivreurPageState extends State<LivreurPage> {
                 Icon(Icons.location_on, color: Colors.red, size: 20),
                 SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    "De: $depart",
-                    style: TextStyle(fontSize: 14),
-                  ),
+                  child: Text("De: $depart", style: TextStyle(fontSize: 14)),
                 ),
               ],
             ),
@@ -692,10 +727,7 @@ class _LivreurPageState extends State<LivreurPage> {
                 Icon(Icons.location_on, color: Colors.green, size: 20),
                 SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    "À: $arrivee",
-                    style: TextStyle(fontSize: 14),
-                  ),
+                  child: Text("À: $arrivee", style: TextStyle(fontSize: 14)),
                 ),
               ],
             ),
@@ -705,10 +737,7 @@ class _LivreurPageState extends State<LivreurPage> {
               children: [
                 Text(
                   "Heure: $heure",
-                  style: TextStyle(
-                    color: Colors.grey,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.grey, fontSize: 12),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
@@ -736,9 +765,7 @@ class _LivreurPageState extends State<LivreurPage> {
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
         backgroundColor: isSelected ? Color(0xFF8B4513) : Colors.grey[300],
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       onPressed: () {
         // ✅ Action de filtre
@@ -746,21 +773,24 @@ class _LivreurPageState extends State<LivreurPage> {
       },
       child: Text(
         label,
-        style: TextStyle(
-          color: isSelected ? Colors.white : Colors.black,
-        ),
+        style: TextStyle(color: isSelected ? Colors.white : Colors.black),
       ),
     );
   }
 
   // ✅ Widget pour les cartes d'historique
-  Widget _buildHistoriqueCard(String numero, String depart, String arrivee, String statut, String gain, String date) {
+  Widget _buildHistoriqueCard(
+    String numero,
+    String depart,
+    String arrivee,
+    String statut,
+    String gain,
+    String date,
+  ) {
     return Card(
       margin: EdgeInsets.only(bottom: 15),
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       child: ListTile(
         leading: Container(
           width: 50,
@@ -771,16 +801,10 @@ class _LivreurPageState extends State<LivreurPage> {
           ),
           child: Icon(Icons.check_circle, color: Colors.green),
         ),
-        title: Text(
-          numero,
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        title: Text(numero, style: TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text("De: $depart"),
-            Text("À: $arrivee"),
-          ],
+          children: [Text("De: $depart"), Text("À: $arrivee")],
         ),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -794,10 +818,7 @@ class _LivreurPageState extends State<LivreurPage> {
                 fontSize: 16,
               ),
             ),
-            Text(
-              date,
-              style: TextStyle(fontSize: 12, color: Colors.grey),
-            ),
+            Text(date, style: TextStyle(fontSize: 12, color: Colors.grey)),
           ],
         ),
       ),
@@ -808,13 +829,7 @@ class _LivreurPageState extends State<LivreurPage> {
   Widget _buildGainItem(String periode, String montant, Color couleur) {
     return Column(
       children: [
-        Text(
-          periode,
-          style: TextStyle(
-            color: Colors.grey[600],
-            fontSize: 12,
-          ),
-        ),
+        Text(periode, style: TextStyle(color: Colors.grey[600], fontSize: 12)),
         SizedBox(height: 5),
         Text(
           montant,
@@ -841,13 +856,7 @@ class _LivreurPageState extends State<LivreurPage> {
           ),
         ),
         SizedBox(height: 5),
-        Text(
-          jour,
-          style: TextStyle(
-            fontSize: 10,
-            color: Colors.grey[600],
-          ),
-        ),
+        Text(jour, style: TextStyle(fontSize: 10, color: Colors.grey[600])),
       ],
     );
   }
@@ -862,9 +871,7 @@ class _LivreurPageState extends State<LivreurPage> {
     return Card(
       margin: EdgeInsets.only(bottom: 15),
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       child: ListTile(
         leading: Container(
           width: 50,
@@ -875,10 +882,7 @@ class _LivreurPageState extends State<LivreurPage> {
           ),
           child: Icon(icon, color: Color(0xFF8B4513)),
         ),
-        title: Text(
-          title,
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        title: Text(title, style: TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(subtitle),
         trailing: Icon(Icons.arrow_forward_ios),
         onTap: onTap,

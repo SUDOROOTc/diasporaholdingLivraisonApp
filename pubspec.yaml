@@ -45,6 +45,8 @@ dependencies:
   path: ^1.8.3
   crypto: ^3.0.3
   shared_preferences: ^2.2.2  # ✅ Ajouter cette ligne
+  supabase_flutter: ^2.10.1
+  font_awesome_flutter: ^10.7.0  # vérifie la dernière version sur pub.dev
 
 dev_dependencies:
   flutter_test:

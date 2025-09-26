@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
-import 'pages/inscription.dart';  // ✅ Import de la page d'inscription
-import 'pages/connexion.dart';  // ✅ Ajoutez cette ligne
-import 'pages/client_page.dart';    // ✅ Ajouter cet import
-import 'pages/livreur_page.dart';   // ✅ Ajouter cet import
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart'; // ✅ ajout
+import 'pages/inscription.dart';
+import 'pages/connexion.dart';
 
-void main() {
+/// ⚡ Paramètres Supabase
+const supabaseUrl = 'https://dylqhxfdonvqpehpohsq.supabase.co';
+const anonKey =
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5bHFoeGZkb252cXBlaHBvaHNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTc5ODAzMjAsImV4cCI6MjA3MzU1NjMyMH0.5DkCsUDF4MIJkYoUEvYBXJxkzcZkLn1MK-3cY0nPdCY';
+
+final supabase = Supabase.instance.client;
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Supabase.initialize(url: supabaseUrl, anonKey: anonKey);
   runApp(DiasporaLivraisonApp());
 }
 
@@ -15,9 +24,8 @@ class DiasporaLivraisonApp extends StatelessWidget {
       title: 'Diaspora Livraison',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        primarySwatch: Colors.blue,
+        primarySwatch: Colors.brown,
         visualDensity: VisualDensity.adaptivePlatformDensity,
-        
       ),
       home: HomePage(),
     );
@@ -35,18 +43,26 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white, // ✅ fond clair
       appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 2,
         centerTitle: true,
         title: Text(
           "Diaspora Holdings",
-          style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Colors.black87,
+            fontWeight: FontWeight.w600,
+            fontSize: 18,
+          ),
         ),
-        backgroundColor: Colors.white,
         actions: [
           IconButton(
-            icon: Icon(Icons.account_circle, color: Colors.black),
+            icon: FaIcon(
+              FontAwesomeIcons.globe,
+              color: Colors.black87,
+            ), // 🌐 globe
             onPressed: () {
-              // ✅ Navigation vers l'inscription depuis l'icône de profil
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => InscriptionPage()),
@@ -54,45 +70,54 @@ class _HomePageState extends State<HomePage> {
             },
           ),
         ],
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(12)),
+        ),
       ),
-      body: Center(
+
+      body: SingleChildScrollView(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            /// ✅ Image au centre (50-60% hauteur)
             Container(
-              width: 400,
-              height: 400,
-              decoration: BoxDecoration(
-                image: DecorationImage(
-                  image: AssetImage('assets/fourgon.png'),
-                  fit: BoxFit.cover,
-                ),
-              ),
+              width: double.infinity,
+              height: MediaQuery.of(context).size.height * 0.5,
+              child: Image.asset('assets/fourgon.png', fit: BoxFit.cover),
             ),
+
             SizedBox(height: 20),
+
+            /// ✅ Texte principal
             Text(
-              "Bienvenue sur Diaspora \nHolding Livraison",
+              "Bienvenue sur Diaspora Holding Livraison",
               style: TextStyle(
-                fontSize: 24,
+                fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: Colors.black,
+                color: Colors.black87,
               ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: 19),
+
+            SizedBox(height: 20),
+
+            /// ✅ Bouton call-to-action
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF8B4513),
-                padding: EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                backgroundColor: Color.fromARGB(
+                  255,
+                  118,
+                  70,
+                  21,
+                ), // marron foncé
+                padding: EdgeInsets.symmetric(horizontal: 40, vertical: 14),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(50),
                 ),
               ),
               onPressed: () {
-                // ✅ Navigation vers la page d'inscription depuis le bouton
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => InscriptionPage()),
+                  MaterialPageRoute(builder: (context) => ConnexionPage()),
                 );
               },
               child: Text(
@@ -103,6 +128,8 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
       ),
+
+      /// ✅ Bottom Navigation
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) {
@@ -110,17 +137,31 @@ class _HomePageState extends State<HomePage> {
             _selectedIndex = index;
           });
         },
+        selectedItemColor: Color.fromARGB(255, 49, 44, 38), // actif
+        unselectedItemColor: const Color.fromARGB(255, 46, 39, 39), // inactif
         items: [
           BottomNavigationBarItem(
-            icon: Image.asset('assets/gif/commandes.gif', width: 24, height: 24),
-            label: "Commandes",
+            icon: Image.asset(
+              'assets/gif/commandes.gif',
+              height: 30,
+              width: 30,
+            ), // 📦 commandes
+            label: "Mes commandes",
           ),
           BottomNavigationBarItem(
-            icon: Image.asset('assets/gif/suivi.gif', width: 24, height: 24),
-            label: "Suivi livraison",
+            icon: Image.asset(
+              'assets/gif/suivi.gif',
+              height: 30,
+              width: 30,
+            ), // 🚚 suivi
+            label: "Suivi colis",
           ),
           BottomNavigationBarItem(
-            icon: Image.asset('assets/gif/assistance.gif', width: 24, height: 24),
+            icon: Image.asset(
+              'assets/gif/assistance.gif',
+              height: 30,
+              width: 30,
+            ), // ❓ assistance
             label: "Assistance",
           ),
         ],
@@ -128,4 +169,3 @@ class _HomePageState extends State<HomePage> {
     );
   }
 }
-

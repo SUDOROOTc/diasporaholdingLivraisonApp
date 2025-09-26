@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart';
-import 'connexion.dart';  // ✅ Ajoutez cette ligne pour la navigation inverse
-import '../database/database_helper.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart'; // ✅ Font Awesome
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'connexion.dart';
+
+final supabase = Supabase.instance.client;
 
 class InscriptionPage extends StatefulWidget {
   @override
@@ -12,382 +14,262 @@ class _InscriptionPageState extends State<InscriptionPage> {
   final _formKey = GlobalKey<FormState>();
   final _nomController = TextEditingController();
   final _emailController = TextEditingController();
+  final _telephoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  final _db = DatabaseHelper();
-  
-  // ✅ Nouvelle variable pour le rôle sélectionné
-  String _selectedRole = 'Client'; // Valeur par défaut
-  
-  // ✅ Liste des rôles disponibles
+
+  String _selectedRole = 'Client';
   final List<String> _roles = ['Client', 'Livreur'];
+
+  bool _loading = false;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: true, 
-      body: Column(
-        children: [
-          // En-tête avec fond blanc
-          Container(
-            width: double.infinity,
-            height: 125,
-            decoration: BoxDecoration(
-              color: Colors.white,
-            ),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          child: Form(
+            key: _formKey,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Logo stylisé avec votre image
-                Container(
-                  width: 80,
-                  height: 80,
-                  decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage('assets/diaspora.jpeg'),
-                      fit: BoxFit.cover,
+                const SizedBox(height: 30),
+
+                // --- Logo ---
+                Center(
+                  child: Image.asset(
+                    'assets/diaspora.jpeg',
+                    height: 100,
+                    width: 100,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // --- Titre ---
+                Text(
+                  "Créez votre compte",
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF333333),
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                // --- Sous-titre ---
+                Text(
+                  "Rejoignez-nous pour des livraisons rapides et fiables.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 16, color: Color(0xFF7F8C8D)),
+                ),
+
+                const SizedBox(height: 30),
+
+                // --- Champs de formulaire ---
+                _buildTextField(
+                  "Nom complet",
+                  _nomController,
+                  icon: FontAwesomeIcons.user, // ✅ Font Awesome
+                ),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  "Email",
+                  _emailController,
+                  icon: FontAwesomeIcons.envelope,
+                ),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  "Téléphone",
+                  _telephoneController,
+                  icon: FontAwesomeIcons.phone,
+                ),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  "Mot de passe",
+                  _passwordController,
+                  icon: FontAwesomeIcons.lock,
+                  isPassword: true,
+                ),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  "Confirmer le mot de passe",
+                  _confirmPasswordController,
+                  icon: FontAwesomeIcons.lock,
+                  isPassword: true,
+                ),
+                const SizedBox(height: 16),
+
+                // --- Choix du rôle ---
+                DropdownButtonFormField<String>(
+                  value: _selectedRole,
+                  items: _roles
+                      .map(
+                        (role) =>
+                            DropdownMenuItem(value: role, child: Text(role)),
+                      )
+                      .toList(),
+                  onChanged: (val) => setState(() => _selectedRole = val!),
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
                     ),
                   ),
                 ),
-                SizedBox(height: 10),
+
+                const SizedBox(height: 30),
+
+                // --- Bouton ---
+                _loading
+                    ? CircularProgressIndicator()
+                    : SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: _handleSignUp,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Color(0xFF8B4513),
+
+                            // ✅ conserve ton style
+                            minimumSize: Size(double.infinity, 50),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(50),
+                            ),
+                          ),
+                          child: Text(
+                            "S'INSCRIRE",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                const SizedBox(height: 20),
+
+                // --- Lien vers connexion ---
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Vous avez déjà un compte ? ",
+                      style: TextStyle(color: Colors.black),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(builder: (_) => ConnexionPage()),
+                        );
+                      },
+                      child: Text(
+                        "Connectez-vous",
+                        style: TextStyle(
+                          color: Color(0xFF2E86C1),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 20),
+
+                // --- Conditions générales ---
+                Text(
+                  "En vous inscrivant, vous acceptez nos Conditions Générales et notre Politique de Confidentialité.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: Color(0xFF7F8C8D)),
+                ),
               ],
             ),
           ),
-          
-          // Contenu principal
-          Container(
-            width: double.infinity,
-            color: Colors.white,
-            child: Padding(
-              padding: EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Titre "Créer un compte"
-                  Center(
-                    child: Text(
-                      "Créer un compte",
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 10),
-
-                  // Formulaire
-                  Form(
-                    key: _formKey,
-                    child: Column(
-                      children: [
-                        // Champ Nom complet
-                        _buildTextField(
-                          label: "Nom complet",
-                          placeholder: "Entrez votre nom complet",
-                          controller: _nomController,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Veuillez entrer votre nom complet';
-                            }
-                            return null;
-                          },
-                        ),
-                        SizedBox(height: 10),
-
-                        // ✅ NOUVEAU : Champ Rôle avec liste déroulante
-                        _buildDropdownField(
-                          label: "Rôle",
-                          value: _selectedRole,
-                          items: _roles,
-                          onChanged: (String? newValue) {
-                            setState(() {
-                              _selectedRole = newValue!;
-                            });
-                          },
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Veuillez sélectionner votre rôle';
-                            }
-                            return null;
-                          },
-                        ),
-                        SizedBox(height: 8),
-
-                        // Champ Email ou téléphone
-                        _buildTextField(
-                          label: "Adresse e-mail ou téléphone",
-                          placeholder: "Entrez votre adresse e-mail ou téléphone",
-                          controller: _emailController,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Veuillez entrer votre email ou téléphone';
-                            }
-                            return null;
-                          },
-                        ),
-                        SizedBox(height: 8),
-
-                        // Champ Mot de passe
-                        _buildTextField(
-                          label: "Mot de passe",
-                          placeholder: "Entrez votre mot de passe",
-                          controller: _passwordController,
-                          isPassword: true,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Veuillez entrer votre mot de passe';
-                            }
-                            if (value.length < 6) {
-                              return 'Le mot de passe doit contenir au moins 6 caractères';
-                            }
-                            return null;
-                          },
-                        ),
-                        SizedBox(height: 8),
-
-                        // Champ Confirmer mot de passe
-                        _buildTextField(
-                          label: "Confirmer le mot de passe",
-                          placeholder: "Confirmez votre mot de passe",
-                          controller: _confirmPasswordController,
-                          isPassword: true,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Veuillez confirmer votre mot de passe';
-                            }
-                            if (value != _passwordController.text) {
-                              return 'Les mots de passe ne correspondent pas';
-                            }
-                            return null;
-                          },
-                        ),
-                        SizedBox(height: 8),
-
-                        // Bouton "S'inscrire"
-                        SizedBox(
-                          width: double.infinity,
-                          height: 45,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Color(0xFF8B4513),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            onPressed: () async {
-                              if (_formKey.currentState!.validate()) {
-                                try {
-                                  // ✅ Sauvegarder l'utilisateur en base SQLite
-                                  await _db.insertUserFields(
-                                    nom: _nomController.text.trim(),
-                                    email: _emailController.text.trim(),
-                                    role: _selectedRole,
-                                    passwordPlain: _passwordController.text,
-                                  );
-
-                                  // ✅ Afficher un message de succès
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Inscription réussie ! Redirection vers la connexion...'),
-                                      backgroundColor: Colors.green,
-                                    ),
-                                  );
-
-                                  // ✅ Attendre un peu pour que l'utilisateur voie le message
-                                  await Future.delayed(Duration(seconds: 2));
-
-                                  // ✅ Rediriger vers la page de connexion
-                                  Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(builder: (context) => ConnexionPage()),
-                                  );
-                                } catch (e) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Erreur: $e'),
-                                      backgroundColor: Colors.red,
-                                    ),
-                                  );
-                                }
-                              }
-                            },
-                            child: Text(
-                              "S'inscrire",
-                              style: TextStyle(
-                                fontSize: 18,
-                                color: Colors.white,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  SizedBox(height: 10), // Espace avant le lien
-
-                  // Lien "Se connecter"
-                  Center(
-                    child: RichText(
-                      text: TextSpan(
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 16,
-                        ),
-                        children: [
-                          TextSpan(text: "Vous avez déjà un compte ? "),
-                          TextSpan(
-                            text: "Se connecter",
-                            style: TextStyle(
-                              color: Color(0xFF8B4513),
-                              decoration: TextDecoration.underline,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            recognizer: TapGestureRecognizer()
-                              ..onTap = () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (context) => ConnexionPage()),
-                                );
-                              },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 10),
-                ],
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  // ✅ NOUVEAU : Widget personnalisé pour la liste déroulante
-  Widget _buildDropdownField({
-    required String label,
-    required String value,
-    required List<String> items,
-    required Function(String?) onChanged,
-    String? Function(String?)? validator,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        SizedBox(height: 8),
-        DropdownButtonFormField<String>(
-          value: value,
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.grey[300]!),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.grey[300]!),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.teal),
-            ),
-            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          ),
-          items: items.map<DropdownMenuItem<String>>((String role) {
-            return DropdownMenuItem<String>(
-              value: role,
-              child: Text(
-                role,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 16,
-                ),
-              ),
-            );
-          }).toList(),
-          onChanged: onChanged,
-          validator: validator,
-          icon: Icon(Icons.arrow_drop_down, color: Colors.grey[600]),
-          dropdownColor: Colors.white,
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 16,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // Widget personnalisé pour les champs de texte (inchangé)
-  Widget _buildTextField({
-    required String label,
-    required String placeholder,
-    required TextEditingController controller,
+  Widget _buildTextField(
+    String label,
+    TextEditingController controller, {
+    IconData? icon,
     bool isPassword = false,
-    String? Function(String?)? validator,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        SizedBox(height: 8),
-        TextFormField(
-          controller: controller,
-          obscureText: isPassword,
-          decoration: InputDecoration(
-            hintText: placeholder,
-            hintStyle: TextStyle(
-              color: Colors.grey[400],
-              fontSize: 14,
-            ),
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.grey[300]!),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.grey[300]!),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.teal),
-            ),
-            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          ),
-          validator: validator,
-        ),
-      ],
+    return TextFormField(
+      controller: controller,
+      obscureText: isPassword,
+      validator: (val) {
+        if (val == null || val.isEmpty) return 'Veuillez remplir ce champ';
+        if (label.contains("Confirmer") && val != _passwordController.text)
+          return "Les mots de passe ne correspondent pas";
+        return null;
+      },
+      decoration: InputDecoration(
+        prefixIcon: Padding(
+          padding: EdgeInsets.all(20),
+          child: FaIcon(icon, color: Colors.black, size: 20),
+        ), // ✅ Font Awesome Icon
+        labelText: label,
+        labelStyle: TextStyle(color: Color(0xFF333333)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      ),
     );
   }
 
-  @override
-  void dispose() {
-    _nomController.dispose();
-    _emailController.dispose();
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
-    super.dispose();
+  Future<void> _handleSignUp() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _loading = true);
+
+    final email = _emailController.text.trim();
+    final password = _passwordController.text.trim();
+    final nom = _nomController.text.trim();
+    final telephone = _telephoneController.text.trim();
+    final role = _selectedRole;
+
+    try {
+      final res = await supabase.auth.signUp(
+        email: email,
+        password: password,
+        emailRedirectTo: 'io.supabase.flutter://login-callback/',
+      );
+
+      final user = res.user;
+      if (user != null) {
+        await supabase.from('profiles').insert({
+          'id': user.id,
+          'nom': nom,
+          'telephone': telephone,
+          'role': role,
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Compte créé ! Vérifier votre  email pour confirmer ton compte.',
+            ),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red),
+      );
+    } finally {
+      setState(() => _loading = false);
+    }
   }
 }
